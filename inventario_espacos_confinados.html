@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventário de Espaços Confinados</title>
+<style>
+  :root {
+    --amber: #BA7517;
+    --amber-dark: #854F0B;
+    --amber-light: #FAEEDA;
+    --amber-border: #FAC775;
+    --red-light: #FCEBEB;
+    --red: #A32D2D;
+    --green-light: #EAF3DE;
+    --green: #27500A;
+    --blue-light: #E6F1FB;
+    --blue: #185FA5;
+    --gray-100: #F5F4F0;
+    --gray-200: #E8E6DF;
+    --gray-400: #888780;
+    --gray-700: #444441;
+    --text: #1a1a18;
+    --text-muted: #5F5E5A;
+    --border: #D3D1C7;
+    --bg: #F5F4F0;
+    --surface: #FFFFFF;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Consolas', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* SIDEBAR */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 360px;
+    background: #1C1B18;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow: hidden;
+  }
+
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    border-bottom: 0.5px solid rgba(255,255,255,0.08);
+  }
+
+  .logo-badge {
+    width: 36px; height: 36px;
+    background: var(--amber);
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 10px;
+  }
+
+  .logo-badge svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 1.8; }
+  .logo-name { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+  .logo-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+  .sidebar-nav { padding: 12px 0 6px; flex: 0 0 auto; }
+
+  .nav-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.3);
+    padding: 10px 20px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    cursor: pointer;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .nav-item.active { background: rgba(186,117,23,0.15); color: var(--amber); border-left-color: var(--amber); }
+
+  .nav-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 0.5px solid rgba(255,255,255,0.08);
+  }
+
+  .api-key-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .api-key-wrap label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.35); }
+  .api-key-wrap input {
+    background: rgba(255,255,255,0.07);
+    border: 0.5px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius);
+    padding: 6px 8px;
+    color: #fff;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    width: 100%;
+  }
+  .api-key-wrap input::placeholder { color: rgba(255,255,255,0.25); }
+  .api-key-wrap input:focus { outline: none; border-color: var(--amber); }
+
+  .ai-chat-panel {
+    border-top: 0.5px solid rgba(255,255,255,0.08);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .ai-chat-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ai-chat-title strong { font-size: 12px; letter-spacing: 0.02em; }
+  .ai-chat-title span { font-size: 10px; color: rgba(255,255,255,0.35); }
+
+  .ai-presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .ai-preset-btn {
+    border: 0.5px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.78);
+    border-radius: var(--radius);
+    padding: 7px 8px;
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+    min-height: 44px;
+    transition: all 0.15s;
+  }
+
+  .ai-preset-btn:hover {
+    background: rgba(186,117,23,0.16);
+    border-color: rgba(250,199,117,0.35);
+    color: #fff;
+  }
+
+  .ai-chat-messages {
+    background: rgba(255,255,255,0.035);
+    border: 0.5px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    min-height: 160px;
+    flex: 1;
+  }
+
+  .chat-msg {
+    border-radius: var(--radius);
+    padding: 8px 9px;
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+  }
+
+  .chat-msg.user {
+    align-self: flex-end;
+    max-width: 92%;
+    background: var(--amber);
+    color: #fff;
+  }
+
+  .chat-msg.assistant {
+    align-self: flex-start;
+    max-width: 96%;
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.86);
+  }
+
+  .chat-msg.system {
+    background: transparent;
+    border: 0.5px dashed rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.48);
+    font-size: 11px;
+  }
+
+  .ai-chat-input {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+  }
+
+  .ai-chat-input textarea {
+    min-height: 58px;
+    max-height: 120px;
+    resize: vertical;
+    flex: 1;
+    background: rgba(255,255,255,0.07);
+    border: 0.5px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius);
+    color: #fff;
+    font-size: 12px;
+    padding: 8px;
+  }
+
+  .ai-chat-input textarea::placeholder { color: rgba(255,255,255,0.28); }
+  .ai-chat-input textarea:focus { outline: none; border-color: var(--amber); }
+
+  .ai-send-btn {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--amber);
+    color: #fff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+
+  .ai-send-btn:disabled { opacity: 0.55; cursor: wait; }
+  .ai-send-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  /* MAIN */
+  .main {
+    margin-left: 360px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 28px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .topbar-title { font-size: 15px; font-weight: 600; }
+  .topbar-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+
+  .topbar-actions { display: flex; gap: 8px; }
+
+  /* CONTENT */
+  .content { padding: 24px 28px; }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+  }
+
+  .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .stat-value { font-size: 28px; font-weight: 600; line-height: 1; }
+  .stat-value.total { color: var(--text); }
+  .stat-value.perm { color: var(--red); }
+  .stat-value.naoperm { color: var(--green); }
+  .stat-value.alto { color: var(--amber); }
+  .stat-trend { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title svg { width: 16px; height: 16px; stroke: var(--amber); fill: none; stroke-width: 2; }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group.col3 { grid-column: span 1; }
+
+  .form-group label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+
+  input[type="text"], input[type="date"], input[type="email"], select, textarea {
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 8px 10px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    width: 100%;
+    transition: border-color 0.15s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(186,117,23,0.1);
+  }
+
+  textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: var(--font);
+    cursor: pointer;
+    border: 0.5px solid var(--border);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  .btn-primary {
+    background: var(--amber);
+    color: #fff;
+    border-color: var(--amber);
+  }
+  .btn-primary:hover { background: var(--amber-dark); border-color: var(--amber-dark); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+  }
+  .btn-secondary:hover { background: var(--gray-100); }
+
+  .btn-ai {
+    background: #1C1B18;
+    color: #fff;
+    border-color: #1C1B18;
+  }
+  .btn-ai:hover { background: #2d2c28; }
+  .btn-ai:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-danger {
+    background: none;
+    color: var(--red);
+    border-color: var(--border);
+    padding: 6px 10px;
+  }
+  .btn-danger:hover { background: var(--red-light); border-color: #F7C1C1; }
+
+  .btn-icon {
+    background: none;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    color: var(--text-muted);
+    border-radius: var(--radius);
+    display: inline-flex;
+  }
+  .btn-icon:hover { background: var(--gray-100); color: var(--text); }
+  .btn-icon svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  .btn-row { display: flex; gap: 8px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+
+  /* AI BOX */
+  .ai-box {
+    background: var(--amber-light);
+    border: 0.5px solid var(--amber-border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-top: 12px;
+  }
+
+  .ai-box-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--amber-dark);
+  }
+
+  .ai-box-header svg { width: 14px; height: 14px; stroke: var(--amber); fill: none; stroke-width: 2; }
+  .ai-box p { font-size: 13px; color: #633806; line-height: 1.6; }
+
+  .ai-loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--amber-dark);
+  }
+
+  .dots { display: inline-flex; gap: 4px; }
+  .dots span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    animation: bounce 1.2s infinite;
+  }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-5px)} }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .badge-perm { background: var(--red-light); color: var(--red); }
+  .badge-naoperm { background: var(--green-light); color: var(--green); }
+  .badge-alto { background: var(--red-light); color: var(--red); }
+  .badge-medio { background: var(--amber-light); color: var(--amber-dark); }
+  .badge-baixo { background: var(--green-light); color: var(--green); }
+  .badge-desc { background: #EEEDFE; color: #3C3489; }
+  .stat-value.desc { color: #534AB7; }
+
+  /* FILTERS */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-bar input, .filter-bar select {
+    font-size: 13px;
+    padding: 7px 10px;
+    height: 34px;
+  }
+
+  .filter-bar input { flex: 1; min-width: 180px; }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    background: var(--gray-100);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  tbody td {
+    padding: 11px 14px;
+    border-bottom: 0.5px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--gray-100); }
+
+  .td-code { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+  .td-name { font-weight: 500; }
+  .td-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-muted);
+  }
+
+  .empty-state svg {
+    width: 48px; height: 48px;
+    stroke: var(--border);
+    fill: none;
+    stroke-width: 1.5;
+    display: block;
+    margin: 0 auto 12px;
+  }
+
+  .empty-state p { font-size: 14px; margin-bottom: 4px; }
+  .empty-state span { font-size: 12px; }
+
+  /* DETAIL PANEL */
+  .detail-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 100;
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+
+  .detail-overlay.open { display: flex; }
+
+  .detail-panel {
+    background: var(--surface);
+    width: 420px;
+    height: 100vh;
+    overflow-y: auto;
+    box-shadow: -4px 0 24px rgba(0,0,0,0.12);
+    padding: 24px;
+  }
+
+  .detail-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .detail-code { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .detail-name { font-size: 16px; font-weight: 600; }
+
+  .detail-section { margin-bottom: 18px; }
+  .detail-section-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 6px 0;
+    font-size: 13px;
+    gap: 12px;
+  }
+
+  .detail-row .dl { color: var(--text-muted); flex-shrink: 0; }
+  .detail-row .dv { text-align: right; font-weight: 500; }
+
+  .detail-text { font-size: 13px; color: var(--text); line-height: 1.6; background: var(--gray-100); border-radius: var(--radius); padding: 10px 12px; }
+
+  /* EXPORT */
+  .export-section { display: flex; gap: 8px; }
+
+  /* NOTIFICATION */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #1C1B18;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.25s;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast svg { width: 16px; height: 16px; stroke: #4ade80; fill: none; stroke-width: 2.5; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 0.5px solid var(--border); margin: 16px 0; }
+
+  /* TAGS */
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag {
+    background: var(--gray-100);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .sidebar { width: 300px; }
+    .main { margin-left: 300px; }
+    .ai-presets { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: 1; }
+    .detail-panel { width: 100vw; }
+  }
+
+  @media (max-width: 720px) {
+    .layout { flex-direction: column; }
+    .sidebar {
+      position: relative;
+      width: 100%;
+      height: auto;
+      max-height: none;
+    }
+    .main { margin-left: 0; }
+    .ai-chat-panel { min-height: 420px; }
+    .stats-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 0 16px; }
+    .content { padding: 16px; }
+  }
+
+  @media print {
+    .sidebar, .topbar-actions, .filter-bar, .btn-row, .btn-danger { display: none !important; }
+    .main { margin-left: 0; }
+    .topbar { position: relative; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-badge">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1.5" fill="white"/></svg>
+      </div>
+      <div class="logo-name">EspConf</div>
+      <div class="logo-sub">Espaços Confinados · NR-33</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Menu</div>
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('cadastro')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Cadastrar espaço
+      </div>
+      <div class="nav-item" onclick="showPage('inventario')">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1.5"/><circle cx="3" cy="12" r="1.5"/><circle cx="3" cy="18" r="1.5"/></svg>
+        Inventário
+      </div>
+      <div class="nav-item" onclick="showPage('descaracterizar')">
+        <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Descaracterizar
+      </div>
+      <div class="nav-item" onclick="showPage('exportar')">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar
+      </div>
+    </nav>
+
+    <section class="ai-chat-panel" aria-label="Agente de IA">
+      <div class="ai-chat-title">
+        <strong>Agente de IA</strong>
+        <span>NR-33</span>
+      </div>
+      <div class="ai-presets">
+        <button type="button" class="ai-preset-btn" onclick="enviarPresetChat('revisar')">Revisar cadastro</button>
+        <button type="button" class="ai-preset-btn" onclick="enviarPresetChat('apr')">Gerar APR</button>
+        <button type="button" class="ai-preset-btn" onclick="enviarPresetChat('checklist')">Criar checklist</button>
+        <button type="button" class="ai-preset-btn" onclick="enviarPresetChat('resgate')">Plano de resgate</button>
+        <button type="button" class="ai-preset-btn" onclick="enviarPresetChat('pet')">Montar PET</button>
+        <button type="button" class="ai-preset-btn" onclick="enviarPresetChat('classificar')">Sugerir classificacao</button>
+      </div>
+      <div class="ai-chat-messages" id="ai-chat-messages">
+        <div class="chat-msg system">Use os atalhos acima ou pergunte livremente. O agente considera os dados preenchidos no cadastro atual.</div>
+      </div>
+      <div class="ai-chat-input">
+        <textarea id="ai-chat-input" placeholder="Pergunte ao agente..." onkeydown="handleChatKey(event)"></textarea>
+        <button type="button" class="ai-send-btn" id="ai-chat-send" onclick="enviarChatIA()" title="Enviar">
+          <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <div class="sidebar-footer">
+      <div class="api-key-wrap">
+        <label>Chave API Anthropic</label>
+        <input type="password" id="apikey" placeholder="sk-ant-..." oninput="salvarApiKey()">
+        <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:4px;">Necessária para análise com IA</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+        <div class="topbar-sub" id="topbar-sub">Visão geral dos espaços confinados</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary" onclick="showPage('cadastro')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          Novo espaço
+        </button>
+      </div>
+    </div>
+
+    <!-- PAGES -->
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total cadastrado</div>
+            <div class="stat-value total" id="s-total">0</div>
+            <div class="stat-trend">espaços confinados</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Permitido entrar</div>
+            <div class="stat-value perm" id="s-perm">0</div>
+            <div class="stat-trend">requerem PTE</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Não permitido</div>
+            <div class="stat-value naoperm" id="s-naoperm">0</div>
+            <div class="stat-trend">acesso restrito</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Risco alto</div>
+            <div class="stat-value alto" id="s-alto">0</div>
+            <div class="stat-trend">atenção redobrada</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Descaracterizados</div>
+            <div class="stat-value desc" id="s-desc">0</div>
+            <div class="stat-trend">não são mais EC</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Últimos espaços cadastrados
+          </div>
+          <div id="dash-recentes"></div>
+        </div>
+      </div>
+
+      <!-- CADASTRO -->
+      <div class="page" id="page-cadastro">
+        <div class="card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            Identificação do espaço
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Código *</label>
+              <input type="text" id="f-codigo" placeholder="Ex: EC-001">
+            </div>
+            <div class="form-group">
+              <label>Data de vistoria</label>
+              <input type="date" id="f-data">
+            </div>
+            <div class="form-group full">
+              <label>Nome / Descrição *</label>
+              <input type="text" id="f-nome" placeholder="Ex: Tanque de armazenamento de água, Galeria de cabos...">
+            </div>
+            <div class="form-group">
+              <label>Localização / Setor</label>
+              <input type="text" id="f-local" placeholder="Ex: Setor B, Galpão 3">
+            </div>
+            <div class="form-group">
+              <label>Responsável</label>
+              <input type="text" id="f-resp" placeholder="Nome do responsável">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Classificação e riscos
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Tipo de espaço *</label>
+              <select id="f-tipo">
+                <option value="">Selecione...</option>
+                <option>Tanque / Reservatório</option>
+                <option>Galeria / Duto</option>
+                <option>Poço / Cisterna</option>
+                <option>Câmara subterrânea</option>
+                <option>Silo / Tremonha</option>
+                <option>Vaso de pressão</option>
+                <option>Caixa de passagem</option>
+                <option>Forno / Fornalha</option>
+                <option>Reator industrial</option>
+                <option>Outro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Classificação (NR-33) *</label>
+              <select id="f-class">
+                <option value="">Selecione...</option>
+                <option value="Permitido">Permitido entrar (requer PTE)</option>
+                <option value="Não Permitido">Não permitido entrar</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nível de risco</label>
+              <select id="f-risco">
+                <option value="">Selecione...</option>
+                <option>Alto</option>
+                <option>Médio</option>
+                <option>Baixo</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Dimensões (LxAxP)</label>
+              <input type="text" id="f-dim" placeholder="Ex: 2m x 1.5m x 3m">
+            </div>
+            <div class="form-group full">
+              <label>Riscos identificados</label>
+              <textarea id="f-riscos" placeholder="Liste os riscos ou use a análise de IA abaixo..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label>Medidas de controle / EPI / EPC</label>
+              <textarea id="f-medidas" placeholder="Descreva as medidas de controle necessárias..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label>Observações adicionais</label>
+              <textarea id="f-obs" placeholder="Informações complementares..." style="min-height:60px"></textarea>
+            </div>
+          </div>
+
+          <div id="ai-result-box"></div>
+
+          <div class="btn-row">
+            <button class="btn btn-ai" onclick="analisarIA()" id="btn-ai">
+              <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm0-14a1 1 0 0 0-1 1v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V7a1 1 0 0 0-1-1z"/></svg>
+              Preencher riscos e medidas
+            </button>
+            <button class="btn btn-primary" onclick="salvarEspaco()">
+              <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Salvar espaço
+            </button>
+            <button class="btn btn-secondary" onclick="limparForm()">Limpar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVENTÁRIO -->
+      <div class="page" id="page-inventario">
+        <div class="filter-bar">
+          <input type="text" id="filtro-texto" placeholder="Buscar por nome, código, localização..." oninput="renderTabela()">
+          <select onchange="renderTabela()" id="filtro-class">
+            <option value="">Todas as classificações</option>
+            <option>Permitido</option>
+            <option>Não Permitido</option>
+            <option>Descaracterizado</option>
+          </select>
+          <select onchange="renderTabela()" id="filtro-risco">
+            <option value="">Todos os riscos</option>
+            <option>Alto</option>
+            <option>Médio</option>
+            <option>Baixo</option>
+          </select>
+          <select onchange="renderTabela()" id="filtro-tipo">
+            <option value="">Todos os tipos</option>
+            <option>Tanque / Reservatório</option>
+            <option>Galeria / Duto</option>
+            <option>Poço / Cisterna</option>
+            <option>Câmara subterrânea</option>
+            <option>Silo / Tremonha</option>
+            <option>Vaso de pressão</option>
+            <option>Caixa de passagem</option>
+            <option>Forno / Fornalha</option>
+            <option>Reator industrial</option>
+            <option>Outro</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:90px">Código</th>
+                <th style="width:200px">Nome / Tipo</th>
+                <th style="width:110px">Classificação</th>
+                <th style="width:80px">Risco</th>
+                <th>Localização</th>
+                <th style="width:120px">Responsável</th>
+                <th style="width:90px">Vistoria</th>
+                <th style="width:80px">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- EXPORTAR -->
+      <div class="page" id="page-exportar">
+        <div class="card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar inventário
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px;">Escolha o formato de exportação para compartilhar ou arquivar o inventário.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="exportarJSON()">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Exportar JSON
+            </button>
+            <button class="btn btn-secondary" onclick="exportarCSV()">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Exportar CSV
+            </button>
+            <button class="btn btn-secondary" onclick="window.print()">
+              <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Imprimir / PDF
+            </button>
+            <button class="btn btn-secondary" onclick="importarJSON()">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Importar JSON
+            </button>
+            <input type="file" id="file-import" accept=".json" style="display:none" onchange="lerArquivoJSON(event)">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            Resumo do inventário
+          </div>
+          <div id="resumo-export"></div>
+        </div>
+      </div>
+
+      <!-- DESCARACTERIZAÇÃO -->
+      <div class="page" id="page-descaracterizar">
+        <div class="card" style="border-left: 3px solid #534AB7;">
+          <div class="card-title">
+          <p style="font-size:13px;color:var(--text-muted);line-height:1.7">Conforme a NR-33, um espaço confinado pode ser <strong>descaracterizado</strong> quando são adotadas medidas de engenharia que eliminem permanentemente as condições que o tornavam um espaço confinado — como abertura de ventilação permanente, remoção de paredes, alteração da configuração física etc. O espaço descaracterizado deve ser documentado com ART/RRT do responsável técnico.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Registrar descaracterização
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Código do espaço *</label>
+              <input type="text" id="d-codigo" placeholder="Ex: EC-001" oninput="autoPreencherEspaco()">
+            </div>
+            <div class="form-group">
+              <label>Data da descaracterização *</label>
+              <input type="date" id="d-data">
+            </div>
+            <div class="form-group full" id="d-espaco-info" style="display:none">
+              <div style="background:var(--gray-100);border-radius:var(--radius);padding:10px 12px;font-size:13px;color:var(--text-muted)">
+                <span id="d-espaco-nome"></span>
+              </div>
+            </div>
+            <div class="form-group full">
+              <label>Responsável técnico *</label>
+              <input type="text" id="d-resp" placeholder="Nome do engenheiro / técnico responsável">
+            </div>
+            <div class="form-group">
+              <label>Registro profissional (CREA / CFT)</label>
+              <input type="text" id="d-crea" placeholder="Ex: CREA-MG 123456">
+            </div>
+            <div class="form-group">
+              <label>Número da ART / RRT</label>
+              <input type="text" id="d-art" placeholder="Número do documento">
+            </div>
+            <div class="form-group full">
+              <label>Medidas de engenharia adotadas *</label>
+              <textarea id="d-medidas" placeholder="Descreva as alterações físicas realizadas que eliminaram as condições de espaço confinado..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label>Justificativa técnica</label>
+              <textarea id="d-justificativa" placeholder="Explique por que essas medidas eliminam permanentemente as condições de espaço confinado..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label>Observações</label>
+              <textarea id="d-obs" placeholder="Informações adicionais..." style="min-height:60px"></textarea>
+            </div>
+          </div>
+
+          <div id="d-ai-result"></div>
+
+          <div class="btn-row">
+            <button class="btn btn-ai" onclick="analisarIADescaracterizacao()" id="btn-ai-desc">
+              <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm-1-5h2v2h-2zm0-8h2v6h-2z"/></svg>
+              Validar com IA (NR-33)
+            </button>
+            <button class="btn btn-primary" onclick="salvarDescaracterizacao()" style="background:#534AB7;border-color:#534AB7">
+              <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Registrar descaracterização
+            </button>
+            <button class="btn btn-secondary" onclick="limparFormDesc()">Limpar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1.5"/><circle cx="3" cy="12" r="1.5"/><circle cx="3" cy="18" r="1.5"/></svg>
+            Histórico de descaracterizações
+          </div>
+          <div id="desc-lista"></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main><!-- /main -->
+</div><!-- /layout -->
+
+<!-- DETAIL PANEL -->
+<div class="detail-overlay" id="detail-overlay" onclick="fecharDetalhe(event)">
+  <div class="detail-panel" id="detail-panel"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toast-msg">Salvo com sucesso!</span>
+</div>
+
+<script>
+// ===================== DATA =====================
+let espacos = [];
+let descaracterizacoes = [];
+
+function carregarDados() {
+  try {
+    const raw = localStorage.getItem('espconf_espacos');
+    espacos = raw ? JSON.parse(raw) : [];
+  } catch(e) { espacos = []; }
+  try {
+    const raw2 = localStorage.getItem('espconf_descaracterizacoes');
+    descaracterizacoes = raw2 ? JSON.parse(raw2) : [];
+  } catch(e) { descaracterizacoes = []; }
+
+  const apikey = localStorage.getItem('espconf_apikey');
+  if (apikey) document.getElementById('apikey').value = apikey;
+}
+
+function salvarDados() {
+  localStorage.setItem('espconf_espacos', JSON.stringify(espacos));
+}
+
+function salvarDadosDesc() {
+  localStorage.setItem('espconf_descaracterizacoes', JSON.stringify(descaracterizacoes));
+}
+
+function salvarApiKey() {
+  localStorage.setItem('espconf_apikey', document.getElementById('apikey').value);
+}
+
+// ===================== NAV =====================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+
+  const navs = document.querySelectorAll('.nav-item');
+  const idx = ['dashboard','cadastro','inventario','descaracterizar','exportar'].indexOf(id);
+  if (idx >= 0) navs[idx].classList.add('active');
+
+  const titles = {
+    dashboard: ['Dashboard', 'Visão geral dos espaços confinados'],
+    cadastro: ['Cadastrar espaço', 'Preencha os dados e use a análise de IA'],
+    inventario: ['Inventário', 'Lista completa de espaços confinados'],
+    descaracterizar: ['Descaracterização', 'Registrar eliminação permanente de espaço confinado (NR-33)'],
+    exportar: ['Exportar', 'Exportar ou importar dados do inventário']
+  };
+  document.getElementById('topbar-title').textContent = titles[id][0];
+  document.getElementById('topbar-sub').textContent = titles[id][1];
+
+  if (id === 'inventario') renderTabela();
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'exportar') renderResumo();
+  if (id === 'descaracterizar') renderListaDescaracterizacoes();
+}
+
+// ===================== STATS =====================
+function updateStats() {
+  const ativos = espacos.filter(e => e.status !== 'descaracterizado');
+  document.getElementById('s-total').textContent = ativos.length;
+  document.getElementById('s-perm').textContent = ativos.filter(e => e.classificacao === 'Permitido').length;
+  document.getElementById('s-naoperm').textContent = ativos.filter(e => e.classificacao === 'Não Permitido').length;
+  document.getElementById('s-alto').textContent = ativos.filter(e => e.risco === 'Alto').length;
+  document.getElementById('s-desc').textContent = espacos.filter(e => e.status === 'descaracterizado').length;
+}
+
+// ===================== DASHBOARD =====================
+function renderDashboard() {
+  updateStats();
+  const el = document.getElementById('dash-recentes');
+  const recentes = [...espacos].reverse().slice(0, 5);
+  if (!recentes.length) {
+    el.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><p>Nenhum espaço cadastrado ainda</p><span>Clique em "Novo espaço" para começar</span></div>';
+    return;
+  }
+  el.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px">
+    <thead><tr>
+      <th style="text-align:left;padding:8px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);background:var(--gray-100);border-bottom:.5px solid var(--border);border-radius:var(--radius) var(--radius) 0 0">Código</th>
+      <th style="text-align:left;padding:8px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);background:var(--gray-100);border-bottom:.5px solid var(--border)">Nome</th>
+      <th style="text-align:left;padding:8px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);background:var(--gray-100);border-bottom:.5px solid var(--border)">Classificação</th>
+      <th style="text-align:left;padding:8px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);background:var(--gray-100);border-bottom:.5px solid var(--border)">Risco</th>
+    </tr></thead>
+    <tbody>
+    ${recentes.map(e => `<tr style="border-bottom:.5px solid var(--border)">
+      <td style="padding:10px 12px;font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">${e.codigo}</td>
+      <td style="padding:10px 12px;font-weight:500">${e.nome}</td>
+      <td style="padding:10px 12px"><span class="badge ${e.classificacao==='Permitido'?'badge-perm':'badge-naoperm'}">${e.classificacao||'-'}</span></td>
+      <td style="padding:10px 12px"><span class="badge ${e.risco==='Alto'?'badge-alto':e.risco==='Médio'?'badge-medio':'badge-baixo'}">${e.risco||'-'}</span></td>
+    </tr>`).join('')}
+    </tbody></table>`;
+}
+
+// ===================== AI CHAT =====================
+const chatHistoricoIA = [];
+
+const presetsChatIA = {
+  revisar: 'Revise o cadastro atual. Aponte campos vazios, inconsistencias, riscos mal descritos e controles que faltam. Responda em uma lista objetiva de pendencias e recomendacoes.',
+  apr: 'Gere uma APR preliminar para o espaco atual, com perigos, causas, consequencias, nivel de risco, medidas preventivas, EPIs/EPCs e responsaveis sugeridos.',
+  checklist: 'Crie um checklist operacional especifico para entrada neste espaco confinado, incluindo antes da entrada, durante a atividade e encerramento.',
+  resgate: 'Gere um plano preliminar de resgate e emergencia para este espaco, incluindo equipe minima, comunicacao, equipamentos, pontos criticos e acionamento.',
+  pet: 'Monte uma Permissao de Entrada e Trabalho preliminar para este espaco, com campos principais, controles obrigatorios e condicoes para autorizacao.',
+  classificar: 'Sugira a classificacao NR-33 para o espaco atual e explique o motivo. Informe tambem quais dados ainda faltam para confirmar a classificacao.'
+};
+
+function valorCampo(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+
+function contextoEspacoAtual() {
+  const contexto = {
+    codigo: valorCampo('f-codigo'),
+    nome: valorCampo('f-nome'),
+    data_vistoria: valorCampo('f-data'),
+    localizacao: valorCampo('f-local'),
+    responsavel: valorCampo('f-resp'),
+    tipo: valorCampo('f-tipo'),
+    classificacao: valorCampo('f-class'),
+    risco: valorCampo('f-risco'),
+    dimensoes: valorCampo('f-dim'),
+    riscos: valorCampo('f-riscos'),
+    medidas: valorCampo('f-medidas'),
+    observacoes: valorCampo('f-obs')
+  };
+  return Object.entries(contexto)
+    .map(([k, v]) => `${k}: ${v || 'nao informado'}`)
+    .join('\n');
+}
+
+function escapeHtml(texto) {
+  return String(texto || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function adicionarMensagemChat(tipo, texto, id) {
+  const box = document.getElementById('ai-chat-messages');
+  const msg = document.createElement('div');
+  msg.className = `chat-msg ${tipo}`;
+  if (id) msg.id = id;
+  msg.innerHTML = escapeHtml(texto);
+  box.appendChild(msg);
+  box.scrollTop = box.scrollHeight;
+  return msg;
+}
+
+function handleChatKey(event) {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    enviarChatIA();
+  }
+}
+
+function enviarPresetChat(tipo) {
+  const prompt = presetsChatIA[tipo];
+  if (!prompt) return;
+  enviarChatIA(prompt);
+}
+
+async function enviarChatIA(promptPredefinido) {
+  const apikey = document.getElementById('apikey').value.trim();
+  const input = document.getElementById('ai-chat-input');
+  const btn = document.getElementById('ai-chat-send');
+  const pergunta = (promptPredefinido || input.value).trim();
+
+  if (!pergunta) return;
+  if (!apikey) {
+    mostrarToast('Insira sua chave API Anthropic na barra lateral', 'error');
+    adicionarMensagemChat('system', 'Informe a chave API Anthropic para conversar com o agente.');
+    return;
+  }
+
+  adicionarMensagemChat('user', pergunta);
+  if (!promptPredefinido) input.value = '';
+  btn.disabled = true;
+  const loadingId = 'chat-loading-' + Date.now();
+  adicionarMensagemChat('assistant', 'Analisando...', loadingId);
+
+  try {
+    const mensagens = chatHistoricoIA.slice(-8);
+    mensagens.push({
+      role: 'user',
+      content: `Pedido do usuario:\n${pergunta}\n\nDados atuais do cadastro:\n${contextoEspacoAtual()}`
+    });
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apikey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1400,
+        system: `Voce e um agente tecnico para inventario de espacos confinados conforme NR-33 brasileira. Responda em portugues do Brasil, de forma pratica, objetiva e acionavel. Quando houver incerteza, destaque que e uma sugestao preliminar e que deve ser validada por profissional habilitado. Nao invente dados ausentes; marque como "nao informado" ou "confirmar em campo".`,
+        messages: mensagens
+      })
+    });
+
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error.message);
+    const resposta = data.content.map(i => i.text || '').join('\n').trim();
+    const loading = document.getElementById(loadingId);
+    if (loading) loading.innerHTML = escapeHtml(resposta || 'Nao recebi uma resposta utilizavel.');
+    chatHistoricoIA.push({ role: 'user', content: pergunta });
+    chatHistoricoIA.push({ role: 'assistant', content: resposta });
+  } catch(e) {
+    const loading = document.getElementById(loadingId);
+    if (loading) loading.innerHTML = escapeHtml('Erro ao acionar a IA: ' + (e.message || 'verifique a chave API.'));
+  } finally {
+    btn.disabled = false;
+    input.focus();
+  }
+}
+
+// ===================== AI ANALYSIS =====================
+async function analisarIA() {
+  const apikey = document.getElementById('apikey').value.trim();
+  if (!apikey) {
+    mostrarToast('Insira sua chave API Anthropic na barra lateral', 'error');
+    return;
+  }
+  const tipo = document.getElementById('f-tipo').value;
+  const nome = document.getElementById('f-nome').value;
+  const local = document.getElementById('f-local').value;
+  if (!tipo && !nome) {
+    document.getElementById('ai-result-box').innerHTML = '<div class="ai-box"><div class="ai-box-header"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Preencha ao menos o nome ou tipo do espaço</div></div>';
+    return;
+  }
+
+  const btn = document.getElementById('btn-ai');
+  btn.disabled = true;
+  document.getElementById('ai-result-box').innerHTML = '<div class="ai-box"><div class="ai-loading"><div class="dots"><span></span><span></span><span></span></div> Analisando com IA (NR-33)...</div></div>';
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apikey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `Você é especialista em segurança do trabalho, com foco em espaços confinados conforme NR-33 brasileira. Responda APENAS em JSON válido com as chaves: "riscos" (string: lista de riscos separados por "; "), "medidas" (string: medidas de controle separadas por "; "), "nivel_risco" ("Alto", "Médio" ou "Baixo"), "classificacao_sugerida" ("Permitido" ou "Não Permitido"), "justificativa" (string curta, máx 2 frases explicando a classificação NR-33). Nenhum texto fora do JSON.`,
+        messages: [{ role: 'user', content: `Analise: Tipo: ${tipo||'não informado'}. Nome: ${nome||'não informado'}. Local: ${local||'não informado'}.` }]
+      })
+    });
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error.message);
+    const text = data.content.map(i => i.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const ai = JSON.parse(clean);
+
+    document.getElementById('f-riscos').value = ai.riscos || '';
+    document.getElementById('f-medidas').value = ai.medidas || '';
+    if (ai.nivel_risco) document.getElementById('f-risco').value = ai.nivel_risco;
+    if (ai.classificacao_sugerida) document.getElementById('f-class').value = ai.classificacao_sugerida;
+
+    document.getElementById('ai-result-box').innerHTML = `<div class="ai-box">
+      <div class="ai-box-header">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm-1-5h2v2h-2zm0-8h2v6h-2z"/></svg>
+        Análise de IA concluída · NR-33
+      </div>
+      <p>${ai.justificativa || 'Análise concluída. Revise os campos preenchidos automaticamente.'}</p>
+    </div>`;
+    mostrarToast('Análise de IA concluída!');
+  } catch(e) {
+    document.getElementById('ai-result-box').innerHTML = `<div class="ai-box"><div class="ai-box-header">Erro na análise: ${e.message || 'Verifique sua chave API.'}</div></div>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ===================== CRUD =====================
+function salvarEspaco() {
+  const codigo = document.getElementById('f-codigo').value.trim();
+  const nome = document.getElementById('f-nome').value.trim();
+  const classificacao = document.getElementById('f-class').value;
+  if (!codigo || !nome || !classificacao) {
+    mostrarToast('Preencha Código, Nome e Classificação', 'error');
+    return;
+  }
+
+  const espaco = {
+    id: Date.now(),
+    codigo, nome, classificacao,
+    localizacao: document.getElementById('f-local').value,
+    responsavel: document.getElementById('f-resp').value,
+    tipo: document.getElementById('f-tipo').value,
+    risco: document.getElementById('f-risco').value,
+    dimensoes: document.getElementById('f-dim').value,
+    riscos: document.getElementById('f-riscos').value,
+    medidas: document.getElementById('f-medidas').value,
+    observacoes: document.getElementById('f-obs').value,
+    data_vistoria: document.getElementById('f-data').value,
+    data_cadastro: new Date().toLocaleDateString('pt-BR')
+  };
+
+  espacos.push(espaco);
+  salvarDados();
+  updateStats();
+  limparForm();
+  mostrarToast('Espaço cadastrado com sucesso!');
+}
+
+function limparForm() {
+  ['f-codigo','f-nome','f-local','f-resp','f-dim','f-riscos','f-medidas','f-obs'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  ['f-class','f-tipo','f-risco','f-data'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('ai-result-box').innerHTML = '';
+}
+
+function remover(id) {
+  if (!confirm('Remover este espaço do inventário? Esta ação não pode ser desfeita.')) return;
+  espacos = espacos.filter(e => e.id !== id);
+  salvarDados();
+  updateStats();
+  renderTabela();
+  fecharDetalhe({ target: document.getElementById('detail-overlay') });
+  mostrarToast('Espaço removido.');
+}
+
+// ===================== TABLE =====================
+function renderTabela() {
+  const texto = (document.getElementById('filtro-texto').value || '').toLowerCase();
+  const cls = document.getElementById('filtro-class').value;
+  const risco = document.getElementById('filtro-risco').value;
+  const tipo = document.getElementById('filtro-tipo').value;
+
+  const filtrado = espacos.filter(e => {
+    const matchTxt = !texto || e.nome.toLowerCase().includes(texto) || e.codigo.toLowerCase().includes(texto) || (e.localizacao||'').toLowerCase().includes(texto);
+    const isDesc = e.status === 'descaracterizado';
+    const matchCls = !cls || (cls === 'Descaracterizado' ? isDesc : e.classificacao === cls);
+    return matchTxt && matchCls && (!risco || e.risco === risco) && (!tipo || e.tipo === tipo);
+  });
+
+  const tbody = document.getElementById('tbody');
+  if (!filtrado.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">
+      <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <p>Nenhum espaço encontrado</p>
+      <span>Tente outros filtros ou cadastre um novo espaço</span>
+    </div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtrado.map(e => {
+    const isDesc = e.status === 'descaracterizado';
+    const classeBadge = isDesc ? 'badge-desc' : (e.classificacao==='Permitido'?'badge-perm':'badge-naoperm');
+    const labelClass = isDesc ? 'Descaracterizado' : (e.classificacao||'-');
+    return `<tr style="${isDesc?'opacity:0.6':''}">
+      <td class="td-code">${e.codigo}</td>
+      <td>
+        <div class="td-name" style="cursor:pointer;color:${isDesc?'#534AB7':'var(--amber)'}" onclick="verDetalhes(${e.id})">${e.nome}</div>
+        <div class="td-sub">${e.tipo||''}</div>
+      </td>
+      <td><span class="badge ${classeBadge}">${labelClass}</span></td>
+      <td><span class="badge ${e.risco==='Alto'?'badge-alto':e.risco==='Médio'?'badge-medio':'badge-baixo'}">${e.risco||'-'}</span></td>
+      <td style="font-size:13px">${e.localizacao||'-'}</td>
+      <td style="font-size:13px">${e.responsavel||'-'}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${e.data_vistoria||e.data_cadastro||'-'}</td>
+      <td>
+        <button class="btn-icon" onclick="verDetalhes(${e.id})" title="Ver detalhes">
+          <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        ${!isDesc ? `<button class="btn-icon" onclick="remover(${e.id})" title="Remover" style="color:var(--red)">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ===================== DETAIL =====================
+function verDetalhes(id) {
+  const e = espacos.find(x => x.id === id);
+  if (!e) return;
+  document.getElementById('detail-panel').innerHTML = `
+    <div class="detail-header">
+      <div>
+        <div class="detail-code">${e.codigo}</div>
+        <div class="detail-name">${e.nome}</div>
+      </div>
+      <button class="btn btn-secondary" style="padding:6px 10px" onclick="fecharDetalhe({target:document.getElementById('detail-overlay')})">
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Classificação</div>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <span class="badge ${e.classificacao==='Permitido'?'badge-perm':'badge-naoperm'}">${e.classificacao||'-'}</span>
+        <span class="badge ${e.risco==='Alto'?'badge-alto':e.risco==='Médio'?'badge-medio':'badge-baixo'}">Risco ${e.risco||'-'}</span>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Identificação</div>
+      <div class="detail-row"><span class="dl">Tipo</span><span class="dv">${e.tipo||'-'}</span></div>
+      <div class="detail-row"><span class="dl">Localização</span><span class="dv">${e.localizacao||'-'}</span></div>
+      <div class="detail-row"><span class="dl">Dimensões</span><span class="dv">${e.dimensoes||'-'}</span></div>
+      <div class="detail-row"><span class="dl">Responsável</span><span class="dv">${e.responsavel||'-'}</span></div>
+      <div class="detail-row"><span class="dl">Data vistoria</span><span class="dv">${e.data_vistoria||'-'}</span></div>
+      <div class="detail-row"><span class="dl">Cadastrado em</span><span class="dv">${e.data_cadastro||'-'}</span></div>
+    </div>
+
+    ${e.riscos ? `<div class="detail-section">
+      <div class="detail-section-title">Riscos identificados</div>
+      <div class="detail-text">${e.riscos}</div>
+    </div>` : ''}
+
+    ${e.medidas ? `<div class="detail-section">
+      <div class="detail-section-title">Medidas de controle / EPI / EPC</div>
+      <div class="detail-text">${e.medidas}</div>
+    </div>` : ''}
+
+    ${e.observacoes ? `<div class="detail-section">
+      <div class="detail-section-title">Observações</div>
+      <div class="detail-text">${e.observacoes}</div>
+    </div>` : ''}
+
+    <div style="margin-top:20px;display:flex;gap:8px">
+      <button class="btn btn-danger" style="flex:1;justify-content:center" onclick="remover(${e.id})">
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4h6v2"/></svg>
+        Remover
+      </button>
+    </div>
+  `;
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+function fecharDetalhe(e) {
+  if (e.target === document.getElementById('detail-overlay')) {
+    document.getElementById('detail-overlay').classList.remove('open');
+  }
+}
+
+// ===================== EXPORT / IMPORT =====================
+function exportarJSON() {
+  const blob = new Blob([JSON.stringify(espacos, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `inventario_espacos_confinados_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  mostrarToast('Arquivo JSON exportado!');
+}
+
+function exportarCSV() {
+  const cols = ['codigo','nome','tipo','classificacao','risco','localizacao','responsavel','dimensoes','data_vistoria','data_cadastro','riscos','medidas','observacoes'];
+  const header = cols.join(';');
+  const rows = espacos.map(e => cols.map(c => `"${(e[c]||'').replace(/"/g,'""')}"`).join(';'));
+  const csv = [header, ...rows].join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `inventario_espacos_confinados_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  mostrarToast('Arquivo CSV exportado!');
+}
+
+function importarJSON() {
+  document.getElementById('file-import').click();
+}
+
+function lerArquivoJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const importados = JSON.parse(e.target.result);
+      if (!Array.isArray(importados)) throw new Error();
+      const novos = importados.filter(imp => !espacos.find(ex => ex.codigo === imp.codigo));
+      espacos = [...espacos, ...novos];
+      salvarDados();
+      updateStats();
+      renderResumo();
+      mostrarToast(`${novos.length} espaço(s) importado(s)!`);
+    } catch(err) {
+      mostrarToast('Arquivo inválido. Use um JSON exportado pelo sistema.', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function renderResumo() {
+  const el = document.getElementById('resumo-export');
+  if (!espacos.length) {
+    el.innerHTML = '<p style="font-size:13px;color:var(--text-muted)">Nenhum espaço cadastrado.</p>';
+    return;
+  }
+  const tipos = {};
+  espacos.forEach(e => { tipos[e.tipo||'Não informado'] = (tipos[e.tipo||'Não informado']||0)+1; });
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+      <div style="background:var(--gray-100);border-radius:var(--radius);padding:12px">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">Total</div>
+        <div style="font-size:22px;font-weight:600">${espacos.length}</div>
+      </div>
+      <div style="background:var(--red-light);border-radius:var(--radius);padding:12px">
+        <div style="font-size:11px;color:var(--red);margin-bottom:4px">Permitido</div>
+        <div style="font-size:22px;font-weight:600;color:var(--red)">${espacos.filter(e=>e.classificacao==='Permitido').length}</div>
+      </div>
+      <div style="background:var(--amber-light);border-radius:var(--radius);padding:12px">
+        <div style="font-size:11px;color:var(--amber-dark);margin-bottom:4px">Risco Alto</div>
+        <div style="font-size:22px;font-weight:600;color:var(--amber)">${espacos.filter(e=>e.risco==='Alto').length}</div>
+      </div>
+    </div>
+    <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:8px">Por tipo de espaço</div>
+    ${Object.entries(tipos).map(([t,n])=>`
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:.5px solid var(--border);font-size:13px">
+        <span>${t}</span><span style="font-weight:600">${n}</span>
+      </div>`).join('')}
+  `;
+}
+
+// ===================== DESCARACTERIZAÇÃO =====================
+function autoPreencherEspaco() {
+  const codigo = document.getElementById('d-codigo').value.trim().toUpperCase();
+  const espaco = espacos.find(e => e.codigo.toUpperCase() === codigo);
+  const infoEl = document.getElementById('d-espaco-info');
+  const nomeEl = document.getElementById('d-espaco-nome');
+  if (espaco) {
+    infoEl.style.display = '';
+    nomeEl.textContent = `Espaço encontrado: ${espaco.nome} · ${espaco.tipo||''} · ${espaco.localizacao||''}`;
+    if (espaco.status === 'descaracterizado') {
+      nomeEl.textContent += ' · ⚠️ Este espaço já foi descaracterizado';
+    }
+  } else {
+    infoEl.style.display = 'none';
+  }
+}
+
+async function analisarIADescaracterizacao() {
+  const apikey = document.getElementById('apikey').value.trim();
+  if (!apikey) { mostrarToast('Insira sua chave API Anthropic na barra lateral', 'error'); return; }
+  const medidas = document.getElementById('d-medidas').value;
+  const codigo = document.getElementById('d-codigo').value.trim();
+  const espaco = espacos.find(e => e.codigo.toUpperCase() === codigo.toUpperCase());
+  if (!medidas) {
+    document.getElementById('d-ai-result').innerHTML = '<div class="ai-box"><div class="ai-box-header">Descreva as medidas de engenharia adotadas antes de analisar.</div></div>';
+    return;
+  }
+  const btn = document.getElementById('btn-ai-desc');
+  btn.disabled = true;
+  document.getElementById('d-ai-result').innerHTML = '<div class="ai-box"><div class="ai-loading"><div class="dots"><span></span><span></span><span></span></div> Validando com IA (NR-33)...</div></div>';
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apikey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `Você é especialista em segurança do trabalho e NR-33 brasileira. Avalie se as medidas de engenharia descritas são suficientes para descaracterizar um espaço confinado conforme NR-33. Responda APENAS em JSON: "valido" (boolean), "parecer" (string: análise técnica em até 3 frases), "pontos_atencao" (string: riscos ou lacunas observadas, ou vazio se nenhum), "recomendacoes" (string: o que mais seria necessário, ou "Nenhuma - descaracterização adequada"). Nenhum texto fora do JSON.`,
+        messages: [{ role: 'user', content: `Espaço: ${espaco ? espaco.nome + ' (' + espaco.tipo + ')' : 'Não identificado'}. Medidas adotadas: ${medidas}` }]
+      })
+    });
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error.message);
+    const text = data.content.map(i => i.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const ai = JSON.parse(clean);
+    const cor = ai.valido ? '#EAF3DE' : '#FCEBEB';
+    const corBorda = ai.valido ? '#C0DD97' : '#F7C1C1';
+    const corTexto = ai.valido ? '#3B6D11' : '#791F1F';
+    document.getElementById('d-ai-result').innerHTML = `<div style="background:${cor};border:0.5px solid ${corBorda};border-radius:var(--radius);padding:12px 14px;margin-top:12px">
+      <div style="font-size:12px;font-weight:600;color:${corTexto};margin-bottom:6px">${ai.valido ? '✓ Descaracterização válida pela NR-33' : '✗ Descaracterização insuficiente pela NR-33'}</div>
+      <p style="font-size:13px;color:${corTexto};line-height:1.6;margin-bottom:6px">${ai.parecer}</p>
+      ${ai.pontos_atencao ? `<p style="font-size:12px;color:${corTexto};opacity:.85"><strong>Atenção:</strong> ${ai.pontos_atencao}</p>` : ''}
+      ${ai.recomendacoes && ai.recomendacoes !== 'Nenhuma - descaracterização adequada' ? `<p style="font-size:12px;color:${corTexto};opacity:.85;margin-top:4px"><strong>Recomendações:</strong> ${ai.recomendacoes}</p>` : ''}
+    </div>`;
+    if (ai.valido && document.getElementById('d-justificativa').value === '') {
+      document.getElementById('d-justificativa').value = ai.parecer;
+    }
+    mostrarToast('Validação de IA concluída!');
+  } catch(e) {
+    document.getElementById('d-ai-result').innerHTML = `<div class="ai-box"><div class="ai-box-header">Erro: ${e.message || 'Verifique sua chave API.'}</div></div>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function salvarDescaracterizacao() {
+  const codigo = document.getElementById('d-codigo').value.trim();
+  const data = document.getElementById('d-data').value;
+  const resp = document.getElementById('d-resp').value.trim();
+  const medidas = document.getElementById('d-medidas').value.trim();
+  if (!codigo || !data || !resp || !medidas) {
+    mostrarToast('Preencha Código, Data, Responsável e Medidas adotadas', 'error');
+    return;
+  }
+  const espaco = espacos.find(e => e.codigo.toUpperCase() === codigo.toUpperCase());
+  if (!espaco) {
+    mostrarToast('Código não encontrado no inventário. Cadastre o espaço primeiro.', 'error');
+    return;
+  }
+  if (espaco.status === 'descaracterizado') {
+    mostrarToast('Este espaço já foi descaracterizado.', 'error');
+    return;
+  }
+
+  const registro = {
+    id: Date.now(),
+    espaco_id: espaco.id,
+    espaco_codigo: codigo,
+    espaco_nome: espaco.nome,
+    data_descaracterizacao: data,
+    responsavel: resp,
+    crea: document.getElementById('d-crea').value,
+    art: document.getElementById('d-art').value,
+    medidas_engenharia: medidas,
+    justificativa: document.getElementById('d-justificativa').value,
+    observacoes: document.getElementById('d-obs').value,
+    data_registro: new Date().toLocaleDateString('pt-BR')
+  };
+
+  descaracterizacoes.push(registro);
+  espaco.status = 'descaracterizado';
+  espaco.data_descaracterizacao = data;
+  espaco.responsavel_descaracterizacao = resp;
+
+  salvarDados();
+  salvarDadosDesc();
+  updateStats();
+  limparFormDesc();
+  renderListaDescaracterizacoes();
+  mostrarToast('Descaracterização registrada com sucesso!');
+}
+
+function limparFormDesc() {
+  ['d-codigo','d-resp','d-crea','d-art','d-medidas','d-justificativa','d-obs','d-data'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('d-espaco-info').style.display = 'none';
+  document.getElementById('d-ai-result').innerHTML = '';
+}
+
+function renderListaDescaracterizacoes() {
+  const el = document.getElementById('desc-lista');
+  if (!descaracterizacoes.length) {
+    el.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><p>Nenhuma descaracterização registrada ainda</p></div>';
+    return;
+  }
+  el.innerHTML = descaracterizacoes.map(d => `
+    <div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;border-left:3px solid #534AB7">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <div>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">${d.espaco_codigo}</span>
+          <div style="font-weight:500;font-size:14px">${d.espaco_nome}</div>
+        </div>
+        <div style="text-align:right">
+          <span class="badge badge-desc">Descaracterizado</span>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px">${d.data_descaracterizacao}</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.6">
+        <strong>Responsável:</strong> ${d.responsavel} ${d.crea ? '· ' + d.crea : ''} ${d.art ? '· ART: ' + d.art : ''}<br>
+        <strong>Medidas adotadas:</strong> ${d.medidas_engenharia}
+      </div>
+    </div>`).join('');
+}
+
+// ===================== TOAST =====================
+function mostrarToast(msg, tipo) {
+  const t = document.getElementById('toast');
+  const m = document.getElementById('toast-msg');
+  m.textContent = msg;
+  t.style.background = tipo === 'error' ? '#A32D2D' : '#1C1B18';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ===================== INIT =====================
+carregarDados();
+updateStats();
+renderDashboard();
+</script>
+</body>
+</html>
